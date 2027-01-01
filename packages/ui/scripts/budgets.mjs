@@ -52,6 +52,8 @@ for (const [entry, limit] of Object.entries(budgets)) {
 const { parseAst } = await import(createRequire(join(packageRoot, "package.json")).resolve("vite"));
 const PURE = /\/\*\s*[#@]__PURE__\s*\*\/\s*$/;
 const DEV_ONLY = /^process\.env\.NODE_ENV !== "production"$/;
+/** What a production build drops. The library's own build may join several of these with commas. */
+const devOnly = (e, code) => e.type === "LogicalExpression" && e.operator === "&&" && DEV_ONLY.test(code.slice(e.left.start, e.left.end));
 function pure(n, code) {
   if (!n) return true;
   switch (n.type) {
@@ -94,7 +96,7 @@ for (const file of walk(dist)) {
         ? d.declarations.every((x) => pure(x.init, code))
         : d.type === "ExpressionStatement"
           ? d.expression.type === "Literal" ||
-            (d.expression.type === "LogicalExpression" && DEV_ONLY.test(code.slice(d.expression.left.start, d.expression.left.end)))
+            (d.expression.type === "SequenceExpression" ? d.expression.expressions : [d.expression]).every((e) => devOnly(e, code))
           : false;
     if (!ok) kept.push(`${file.slice(dist.length + 1)}: ${code.slice(s.start, s.end).replace(/\s+/g, " ").slice(0, 100)}`);
   }
