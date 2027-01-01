@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, posix } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => {
@@ -121,6 +121,19 @@ for (const p of packages) {
   const kb = (statSync(tarball).size / 1024).toFixed(0);
   console.log(`${manifest.name}@${manifest.version}: ${files.length} files, ${kb} kB packed`);
 }
+// `idleAfter` keeps what `whenIdle` waits for, and a library beside this one takes them from two entries. With a copy of the
+// module behind each, `idleAfter` would do nothing for it, and no test of the source could tell.
+const dist = (name) => import(pathToFileURL(join(root, "packages/ui/dist", name)).href);
+const [{ idleAfter }, { whenIdle }] = await Promise.all([dist("utils.js"), dist("parts.js")]);
+let arrive = () => {};
+let ran = false;
+globalThis.requestIdleCallback = (run) => run();
+idleAfter(new Promise((resolve) => (arrive = resolve)));
+whenIdle(() => (ran = true));
+if (ran) fail("@logicplanes/taso: `whenIdle` of /parts does not wait for what `idleAfter` of /utils was given: the package holds two copies of it");
+arrive();
+await new Promise((resolve) => setTimeout(resolve));
+if (!ran) fail("@logicplanes/taso: `whenIdle` of /parts never runs once what `idleAfter` was given has come");
 const licence = readFileSync(join(root, "LICENSE"), "utf8");
 for (const { dir } of packages) if (readFileSync(join(root, dir, "LICENSE"), "utf8") !== licence) fail(`${dir}/LICENSE must match the repository's LICENSE`);
 if (versions.size !== 1) fail(`versions differ: ${[...versions].join(", ")}`);
