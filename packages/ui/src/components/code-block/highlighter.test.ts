@@ -402,7 +402,8 @@ describe("highlight colours each language family", () => {
     expect(await tones('<template>\n  <button @click="pick">Pick</button>\n</template>', "vue")).toMatchObject({
       template: tag,
       button: tag,
-      "@click": attribute,
+      click: attribute,
+      '"': string,
     });
     expect(await tones('<script lang="ts">\n  export let name: string;\n</script>', "svelte")).toMatchObject({
       script: tag,
