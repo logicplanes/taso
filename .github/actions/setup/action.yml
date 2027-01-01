@@ -1,0 +1,50 @@
+name: Workspace
+description: Installs pnpm, Node.js and the dependencies and, when asked, the built packages and Playwright's browsers.
+
+inputs:
+  packages:
+    description: Build both packages, or restore them when this content was built before
+    default: "false"
+  browsers:
+    description: The Playwright browsers to install, separated by spaces
+    default: ""
+  cache:
+    description: Restore the pnpm store and the built packages; a release turns it off, so it uses nothing another run wrote
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      with:
+        node-version-file: .node-version
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+        cache-dependency-path: pnpm-lock.yaml
+        package-manager-cache: false
+    - shell: bash
+      run: pnpm install --frozen-lockfile --prefer-offline
+    # The key names the content of every tracked file a build reads, so a hit is the build of exactly this source.
+    - id: key
+      if: inputs.packages == 'true' && inputs.cache == 'true'
+      shell: bash
+      run: echo "packages=packages-$(git ls-files -s -- packages patches package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json .node-version | sha256sum | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
+    - id: built
+      if: inputs.packages == 'true' && inputs.cache == 'true'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          packages/tokens/dist
+          packages/ui/dist
+          packages/ui/ai
+        key: ${{ steps.key.outputs.packages }}
+    - if: inputs.packages == 'true' && steps.built.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm build:packages
+    - if: inputs.browsers != ''
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        read -ra browsers <<< "$BROWSERS"
+        pnpm --filter taso-showcase exec playwright install --with-deps "${browsers[@]}"

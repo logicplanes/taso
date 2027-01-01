@@ -1,0 +1,139 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  pack:
+    name: Check and pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      channel: ${{ steps.version.outputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tag stands on main and names a version
+        id: version
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$GITHUB_REF_NAME is no version."; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::The tag's commit is not on main."; exit 1; }
+          channel=latest
+          if [[ "$version" == *-* ]]; then channel=next; fi
+          { echo "version=$version"; echo "channel=$channel"; } >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup
+        with:
+          packages: "true"
+          cache: "false"
+      - run: pnpm -r --no-bail test
+      - name: The site writes the guides the package ships
+        run: pnpm --filter taso-showcase gen
+      - run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          pnpm release:check --out "$RUNNER_TEMP/release" --version "$VERSION"
+          node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/release/notes.md"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+
+  npm:
+    name: npm
+    needs: pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # npm's trusted publishing and provenance
+    env:
+      VERSION: ${{ needs.pack.outputs.version }}
+      CHANNEL: ${{ needs.pack.outputs.channel }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release
+          path: ${{ runner.temp }}/release
+      - name: Publish the tokens, then the components
+        run: |
+          set -euo pipefail
+          for package in taso-tokens taso; do
+            name="@logicplanes/$package"
+            if [[ "$(pnpm view "$name@$VERSION" version 2>/dev/null)" == "$VERSION" ]]; then
+              echo "$name@$VERSION is already on npm."
+              continue
+            fi
+            pnpm publish "$RUNNER_TEMP/release/logicplanes-$package-$VERSION.tgz" --access public --provenance --tag "$CHANNEL" --no-git-checks
+          done
+
+  site:
+    name: taso-ui.com
+    needs: [pack, npm]
+    if: vars.CLOUDFLARE_ACCOUNT_ID != '' && needs.pack.outputs.channel == 'latest'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: site
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          packages: "true"
+          cache: "false"
+      - run: pnpm --filter taso-showcase build
+      - run: pnpm --filter taso-showcase upload
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  github:
+    name: Release on GitHub
+    needs: [pack, npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: release
+          path: release
+      - run: |
+          set -euo pipefail
+          flags=()
+          if [[ "$CHANNEL" == next ]]; then flags+=(--prerelease); fi
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" release/*.tgz --repo "$GITHUB_REPOSITORY" --title "Taso $VERSION" --notes-file release/notes.md --verify-tag "${flags[@]}"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+          CHANNEL: ${{ needs.pack.outputs.channel }}

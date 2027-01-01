@@ -1,0 +1,15 @@
+import type { ComponentDocs } from "../../component-docs.js";
+
+export const docs = {
+  Badge: {
+    description:
+      "A word beside a name that sets it apart from its neighbours: what kind it is, or what to look at. A cut plate, never a pill, so it doesn't look like a Tag one can press. A label longer than its room ends in an ellipsis and shows in full in a tooltip. A figure, such as how many or which version, is text; the state every row has is a `Status`.",
+    props: {
+      children: "The badge's text, one or two words.",
+      hint: "Why it is there, in one sentence: shown in a tooltip under the pointer, by keyboard and with a tap, and read out after the word.",
+      tone: "What it says about the thing: `neutral` its kind, `info` news, `success` that it worked, `warning` to look soon, `danger` that it failed or is gone. The word says the same.",
+      shrink:
+        "Lets the badge give way first when its row runs short of room, for a label that can be long, such as a project's name: the badge's text then ends in an ellipsis.",
+    },
+  },
+} satisfies ComponentDocs;

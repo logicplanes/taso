@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["astro/client"],
+    "paths": {
+      "~/*": ["./src/*"],
+      "@logicplanes/taso": ["../../packages/ui/src/index.ts"],
+      "@logicplanes/taso/format": ["../../packages/ui/src/format/index.ts"],
+      "@logicplanes/taso/i18n": ["../../packages/ui/src/i18n/index.tsx"],
+      "@logicplanes/taso/parts": ["../../packages/ui/src/parts.ts"],
+      "@taso-src/*": ["../../packages/ui/src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

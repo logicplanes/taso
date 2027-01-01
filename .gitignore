@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.astro/
+.cloudflare/
+*.tsbuildinfo
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+packages/ui/ai/
+apps/showcase/src/generated/
+apps/showcase/src/pages/\[...lang\]/components/

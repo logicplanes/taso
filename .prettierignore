@@ -1,0 +1,11 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+.astro
+pnpm-lock.yaml
+packages/ui/ai
+apps/showcase/src/generated
+apps/showcase/src/pages/\[...lang\]/components
+.cloudflare

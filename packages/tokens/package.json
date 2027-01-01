@@ -1,0 +1,59 @@
+{
+  "name": "@logicplanes/taso-tokens",
+  "version": "0.1.0",
+  "description": "Taso's design tokens: CSS variables, the Tailwind v4 theme, TypeScript constants and JSON.",
+  "license": "MIT",
+  "author": "Devin Oldenburg",
+  "homepage": "https://taso-ui.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/logicplanes/taso.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/logicplanes/taso/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "taso",
+    "design-tokens",
+    "tailwindcss",
+    "css-variables"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./theme.css": "./dist/theme.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsx scripts/build.ts && tsc -p tsconfig.build.json",
+    "lint": "oxlint --deny-warnings .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "oxlint": "1.98.0",
+    "tsx": "4.23.16",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

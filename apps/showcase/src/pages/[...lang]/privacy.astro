@@ -1,0 +1,14 @@
+---
+import LocalizedGuide from "~/layouts/LocalizedGuide.astro";
+import { guideVersions } from "~/lib/guides";
+import { prepareDocsPage } from "~/lib/locale";
+import { languagePaths } from "~/lib/languages";
+import * as en from "~/guides/privacy/en.md";
+import * as de from "~/guides/privacy/de.md";
+import * as zh from "~/guides/privacy/zh-CN.md";
+
+export const getStaticPaths = languagePaths;
+await prepareDocsPage(Astro.params.lang);
+---
+
+<LocalizedGuide path="/privacy" versions={guideVersions({ en, de, "zh-CN": zh })} />

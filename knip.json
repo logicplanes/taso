@@ -1,0 +1,42 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "entry": ["scripts/*.mjs"],
+      "project": ["scripts/**/*.mjs"]
+    },
+    "packages/tokens": {
+      "entry": ["src/index.ts"],
+      "project": ["src/**/*.ts", "scripts/**/*.ts"]
+    },
+    "packages/ui": {
+      "entry": [
+        "src/components/*/index.ts",
+        "src/components/charts/*.tsx",
+        "scripts/*.mjs",
+        "src/component-docs.ts",
+        "src/**/docs.ts",
+        "src/styles/{styles,tailwind}.css"
+      ],
+      "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.mjs", "test/**/*.ts"],
+      "ignoreDependencies": ["@tailwindcss/vite"]
+    },
+    "apps/showcase": {
+      "entry": [
+        "cloudflare.config.ts",
+        "src/pages/**/*.{astro,ts,mdx}",
+        "src/layouts/{DocPage,ExamplesPage,StatesPage,MovedPage}.astro",
+        "src/components/Preview.astro",
+        "src/demos/*.tsx",
+        "src/guides/code/*.{ts,tsx}",
+        "src/lib/{icon-meanings,icon-words,places}.ts",
+        "scripts/*.mjs"
+      ],
+      "project": ["src/**/*.{ts,tsx,astro,mdx,css}", "scripts/**/*.mjs", "e2e/**/*.ts"]
+    }
+  },
+  "rules": {
+    "duplicates": "off"
+  }
+}
