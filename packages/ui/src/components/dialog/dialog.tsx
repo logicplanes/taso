@@ -382,7 +382,7 @@ const Root = forwardRef<HTMLDivElement, DialogProps>(function Dialog(props, ref)
   const settled = useScopedDialog(inline ? false : open);
   const layer = usePhoneLayer<HTMLDivElement>();
   const look = useLastLook();
-  const popupRef = useMemo(() => mergeRefs(layer.ref, ref, look), [layer.ref, ref, look]);
+  const popupRef = useMemo(() => mergeRefs(layer.ref, focus.layer, ref, look), [layer.ref, focus.layer, ref, look]);
   if (inline) return <DialogFrame {...props} rootRef={ref} />;
   return (
     <BaseDialog.Root
@@ -614,7 +614,7 @@ export const AlertDialog = forwardRef<HTMLDivElement, AlertDialogProps>(function
   const settled = useScopedDialog(inline ? false : isOpen);
   const layer = usePhoneLayer<HTMLDivElement>();
   const look = useLastLook();
-  const popupRef = useMemo(() => mergeRefs(layer.ref, ref, look), [layer.ref, ref, look]);
+  const popupRef = useMemo(() => mergeRefs(layer.ref, focus.layer, ref, look), [layer.ref, focus.layer, ref, look]);
   if (inline) return <AlertFrame {...props} close={() => undefined} busy={busy} setBusy={setBusy} rootRef={ref} />;
   return (
     <BaseAlertDialog.Root

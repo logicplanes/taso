@@ -418,7 +418,7 @@ export const CommandPalette = forwardRef<HTMLDivElement, CommandPaletteProps>(fu
   const settled = useScopedDialog(inline ? false : isOpen);
   const session = useOpenSession(isOpen);
   const layer = usePhoneLayer<HTMLDivElement>();
-  const refs = useMemo(() => mergeRefs(layer.ref, ref), [layer.ref, ref]);
+  const refs = useMemo(() => mergeRefs(layer.ref, focus.layer, ref), [layer.ref, focus.layer, ref]);
   if (inline) return <Palette {...props} close={() => undefined} rootRef={ref} />;
   // No motion on purpose: the palette opens many times a day, mostly from ⌘K, and any animation only delays it; the dim behind it may take its time after a press.
   return (
