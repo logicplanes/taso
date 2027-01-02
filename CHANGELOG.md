@@ -8,6 +8,10 @@ What changed for somebody who uses `@logicplanes/taso` and `@logicplanes/taso-to
 
 - Base UI 1.10.0 and Shiki 4.8.2. `CodeBlock` colours the directives of a Vue template, and the code in them, as what they are.
 
+### Fixed
+
+- `Sidebar` stays beside the page in a small window when the app has no `Sidebar.Trigger` to open it over the page. Before, its navigation was out of reach there.
+
 ## 0.1.0 (2027-01-01)
 
 The first release of Taso, the UI library of Logicplanes.

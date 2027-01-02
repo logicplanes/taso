@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useLayoutEffect } from "react";
 import { cn } from "../../utils/cn.js";
 import { useUiText } from "../../i18n/context.js";
 import { icons } from "../../icons/vocabulary.js";
@@ -11,7 +11,8 @@ export interface SidebarTriggerProps {
 
 /** In a small window it opens the sidebar over the page; in a wider one it stands there while the sidebar is hidden. */
 export const Trigger = forwardRef<HTMLButtonElement, SidebarTriggerProps>(function SidebarTrigger({ className }, ref) {
-  const { small, collapsed, setCollapsed, peeking, setPeeking, shortcut, trigger } = useSidebar();
+  const { small, collapsed, setCollapsed, peeking, setPeeking, shortcut, trigger, hasTrigger } = useSidebar();
+  useLayoutEffect(hasTrigger, [hasTrigger]);
   const t = useUiText();
   return (
     <Button
