@@ -50,6 +50,8 @@ interface SidebarCtx {
   small: boolean;
   /** The button that opened it there, which gets the focus back. */
   trigger: RefObject<HTMLElement | null>;
+  /** Says that the app has such a button. */
+  hasTrigger: () => void;
   /** The panel over the page was asked for, not only rested on, and stays when the pointer leaves it. */
   held: boolean;
   /** The area whose panel shows over the page while the panel is hidden; undefined for the one the page is in. */
@@ -72,6 +74,7 @@ const Ctx = createContext<SidebarCtx>({
   overlaid: false,
   small: false,
   trigger: { current: null },
+  hasTrigger: () => undefined,
   held: false,
   peekArea: undefined,
   peek: () => undefined,
@@ -127,7 +130,16 @@ export function SidebarState({
   const narrow = useNarrow(hideBelow);
   const tight = useNarrow(DOCKS_FROM);
   const overlaid = tight && railed && hideBelow !== 0;
-  const small = useMediaQuery(NOT_BESIDE) && !railed && hideBelow !== 0;
+  // An app without a button to open it over the page would lose it in a small window, so there it stays beside the page. One button is
+  // enough to know: the next page may still be on its way with its own.
+  const triggered = useRef(false);
+  const [stays, setStays] = useState(false);
+  const hasTrigger = useCallback(() => {
+    triggered.current = true;
+    setStays(false);
+  }, []);
+  useLayoutEffect(() => setStays(!triggered.current), []);
+  const small = useMediaQuery(NOT_BESIDE) && !railed && hideBelow !== 0 && !stays;
   const trigger = useRef<HTMLElement | null>(null);
   const collapsed = overlaid || (chosen ?? narrow);
   const [peeked, setPeeked] = useState<{ area: string | undefined; held?: boolean | undefined } | null>(null);
@@ -190,11 +202,30 @@ export function SidebarState({
       overlaid,
       small,
       trigger,
+      hasTrigger,
       held,
       peekArea,
       peek,
     }),
-    [rail, setRail, collapsed, setCollapsed, peeking, setPeeking, width, setWidth, storageKey, shortcut, railed, overlaid, small, held, peekArea, peek],
+    [
+      rail,
+      setRail,
+      collapsed,
+      setCollapsed,
+      peeking,
+      setPeeking,
+      width,
+      setWidth,
+      storageKey,
+      shortcut,
+      railed,
+      overlaid,
+      small,
+      hasTrigger,
+      held,
+      peekArea,
+      peek,
+    ],
   );
   const layout = useMemo(() => ({ rail, storageKey }), [rail, storageKey]);
   return (

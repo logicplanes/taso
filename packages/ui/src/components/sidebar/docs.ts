@@ -3,7 +3,7 @@ import type { ComponentDocs } from "../../component-docs.js";
 export const docs = {
   Sidebar: {
     description:
-      "The navigation of a site or an app with one area: the wordmark or a switcher at the head (`Sidebar.Brand`), search (`Sidebar.Search`) or a field that filters its pages (`Sidebar.Filter`) under it, and the pages in groups that fold (`Sidebar.Group`). The page people are on is brought into view. It can be hidden, resized or shown as icons alone. In a small window it leaves the page to itself, and `Sidebar.Trigger` in the page's header opens it over the page.",
+      "The navigation of a site or an app with one area: the wordmark or a switcher at the head (`Sidebar.Brand`), search (`Sidebar.Search`) or a field that filters its pages (`Sidebar.Filter`) under it, and the pages in groups that fold (`Sidebar.Group`). The page people are on is brought into view. It can be hidden, resized or shown as icons alone. In a small window it leaves the page to itself, and `Sidebar.Trigger` in the page's header opens it over the page; without that button it stays beside the page.",
     props: {
       "aria-label": "Names the navigation for screen readers.",
       resizable: "Draggable right edge (232–280px), remembered.",

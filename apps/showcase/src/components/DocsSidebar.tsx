@@ -116,6 +116,8 @@ export default function DocsSidebar({ sections, path }: { sections: NavSection[]
     };
   }, []);
 
+  // In a small window the menu button of the page's bar opens the list, in a sheet of the site's own.
+  const beside = useMediaQuery(BESIDE, true);
   const list = {
     sections,
     here,
@@ -129,9 +131,7 @@ export default function DocsSidebar({ sections, path }: { sections: NavSection[]
         <PortalContainer>
           <TooltipProvider>
             <Sidebar.Provider storageKey={SIDEBAR_STORAGE_KEY}>
-              <div className="hidden h-full beside:flex">
-                <DocsNav kind="beside" {...list} />
-              </div>
+              <div className="hidden h-full beside:flex">{beside && <DocsNav kind="beside" {...list} />}</div>
               <DocsSheet
                 navOpen={navOpen}
                 setNavOpen={setNavOpen}
