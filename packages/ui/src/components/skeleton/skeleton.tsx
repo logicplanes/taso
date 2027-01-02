@@ -67,7 +67,10 @@ function goesOn(shape: HTMLElement | null) {
   const now = performance.now();
   let since = now - last.gone < SAME_MOMENT ? last.since : undefined;
   if (since !== undefined) shape.style.setProperty("--k-skeleton-delay", `${Math.round(since - now)}ms`);
-  const seen = () => (since ??= performance.now());
+  // One that was told to go on from an earlier moment counts from there. Its event wouldn't say so: it knows no more than the time of
+  // the first animation, which is short. Of several rows, either the one that moves was told or the shape around them.
+  const told = (el: HTMLElement) => el.style.getPropertyValue("--k-skeleton-delay");
+  const seen = ({ target }: AnimationEvent) => (since ??= performance.now() + Math.min(0, parseFloat(told(target as HTMLElement) || told(shape)) || 0));
   shape.addEventListener("animationstart", seen, { once: true });
   return () => {
     shape.removeEventListener("animationstart", seen);
