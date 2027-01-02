@@ -1,6 +1,6 @@
 {
   "name": "taso-workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Taso, the UI library of Logicplanes: the workspace of its packages and its site.",
   "license": "MIT",
