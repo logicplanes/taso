@@ -54,7 +54,8 @@ test("a code block's tab shows its code in the frame after the press, in colour 
   const block = page.locator("[data-preview]").first();
   const panel = block.getByRole("tabpanel");
   await expect(block.locator("astro-island[ssr]")).toHaveCount(0);
-  await expect(panel.locator(".text-code-keyword").first()).toHaveText("import");
+  // Nothing is measured yet: on a machine this slow the highlighter alone takes seconds.
+  await expect(panel.locator(".text-code-keyword").first()).toHaveText("import", { timeout: 15_000 });
   await expect.poll(() => asked, { message: "the other tabs' languages load once the page is idle" }).toBeGreaterThan(0);
 
   const press = (...names: string[]) =>
