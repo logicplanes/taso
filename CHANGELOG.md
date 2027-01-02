@@ -4,18 +4,6 @@ What changed for somebody who uses `@logicplanes/taso` and `@logicplanes/taso-to
 
 ## Unreleased
 
-### Added
-
-- `idleAfter` in `/utils`: an app names a moment, such as the arrival of its first page, and until then the components load nothing in advance.
-
-### Changed
-
-- Base UI 1.10.0 and Shiki 4.8.2. `CodeBlock` colours the directives of a Vue template, and the code in them, as what they are.
-
-### Fixed
-
-- A `Skeleton` that the app gives a start in the past, with `--k-skeleton-delay`, hands that start on to the one after it, so the page doesn't blink.
-
 ## 0.1.0 (2027-01-01)
 
 The first release of Taso, the UI library of Logicplanes.

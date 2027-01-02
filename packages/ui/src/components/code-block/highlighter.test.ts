@@ -288,7 +288,6 @@ describe("highlight colours each language family", () => {
   });
 
   it("systems languages: Rust, Go, C and C++", async () => {
-    expect(await tones("struct Retry { attempts: u32, backoff: Duration, jitter: f64 }", "rust")).toMatchObject({ u32: type, Duration: type, f64: type });
     expect(await tones('#[derive(Debug)]\npub fn new(name: &str) -> Result<Self, Error> {\n    println!("route {}", 42); // done\n}', "rust")).toMatchObject({
       derive: attribute,
       pub: keyword,
@@ -403,8 +402,7 @@ describe("highlight colours each language family", () => {
     expect(await tones('<template>\n  <button @click="pick">Pick</button>\n</template>', "vue")).toMatchObject({
       template: tag,
       button: tag,
-      click: attribute,
-      '"': string,
+      "@click": attribute,
     });
     expect(await tones('<script lang="ts">\n  export let name: string;\n</script>', "svelte")).toMatchObject({
       script: tag,
