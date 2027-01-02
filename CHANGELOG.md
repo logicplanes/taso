@@ -4,6 +4,10 @@ What changed for somebody who uses `@logicplanes/taso` and `@logicplanes/taso-to
 
 ## Unreleased
 
+### Changed
+
+- Base UI 1.10.0 and Shiki 4.8.2. `CodeBlock` colours the directives of a Vue template, and the code in them, as what they are.
+
 ## 0.1.1 (2027-01-02)
 
 ### Added

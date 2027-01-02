@@ -79,7 +79,7 @@ export const tasoShikiTheme = {
         "storage.type.java",
         "storage.type.generic.java",
         "storage.type.string.go",
-        "storage.type.numeric.go",
+        "storage.type.numeric",
         "storage.type.boolean.go",
         "storage.type.byte.go",
         "storage.type.error.go",
