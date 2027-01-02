@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { createRef, type CSSProperties } from "react";
+import { createRef } from "react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Skeleton } from "./skeleton.js";
+
+// The timers of each test start at nought again, where a skeleton of the test before would seem to have gone just now. So each
+// starts later than the last one ended.
+let start = 0;
+const later = () => act(() => vi.advanceTimersByTime((start += 5000)));
 
 describe("Skeleton", () => {
   it("is hidden from assistive technology and keeps an outline in forced colours, where its fill disappears", () => {
@@ -40,12 +45,21 @@ describe("Skeleton", () => {
     }
   });
 
-  it("goes on from the moment one was given by the app, such as that of a shape the page had before its code came", () => {
+  it.each([
+    ["one shape", "itself", {}],
+    ["rows", "the shape around them", { lines: 2 }],
+    ["rows", "each of them", { lines: 2 }],
+    ["fields", "the shape around them", { shape: "fields" }],
+    ["fields", "each of them", { shape: "fields" }],
+  ] as const)("goes on from the moment the app gave %s, on %s, such as that of a shape the page had before its code came", (_, on, props) => {
     vi.useFakeTimers();
     try {
-      act(() => vi.advanceTimersByTime(3000));
-      const { container, rerender, unmount } = render(<Skeleton key="page" style={{ "--k-skeleton-delay": "-700ms" } as CSSProperties} />);
-      fireEvent.animationStart(container.firstElementChild!, { elapsedTime: 0.7 });
+      later();
+      const { container, rerender, unmount } = render(<Skeleton key="page" {...props} />);
+      const moving = container.querySelectorAll<HTMLElement>(".animate-skeleton");
+      for (const el of on === "each of them" ? moving : [container.firstElementChild as HTMLElement]) el.style.setProperty("--k-skeleton-delay", "-700ms");
+      // As a browser says it: on the part that moves, and no more than the 260 ms in which a skeleton comes.
+      fireEvent.animationStart(moving[0]!, { elapsedTime: 0.26 });
       act(() => vi.advanceTimersByTime(300));
       rerender(<Skeleton key="part" />);
       expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--k-skeleton-delay")).toBe("-1000ms");
@@ -59,7 +73,7 @@ describe("Skeleton", () => {
     vi.useFakeTimers();
     try {
       const delay = (el: Element | null) => (el as HTMLElement).style.getPropertyValue("--k-skeleton-delay");
-      act(() => vi.advanceTimersByTime(5000));
+      later();
       const { container, rerender } = render(<Skeleton key="unseen" />);
       rerender(<Skeleton key="next" />);
       expect(delay(container.firstElementChild)).toBe("");
