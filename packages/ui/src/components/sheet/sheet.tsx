@@ -132,7 +132,7 @@ const Root = forwardRef<HTMLDivElement, SheetProps>(function Sheet(current, ref)
   const shown = useArrives(open);
   const look = useLastLook();
   const layer = usePhoneLayer<HTMLDivElement>(false);
-  const refs = useMemo(() => mergeRefs(ref, look, layer.ref, focus.layer), [ref, look, layer.ref, focus.layer]);
+  const refs = useMemo(() => mergeRefs(ref, look, layer.ref), [ref, look, layer.ref]);
   if (inline)
     return (
       <div ref={ref} className={cn(box, "h-560 max-w-full")}>
