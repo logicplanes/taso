@@ -4,6 +4,17 @@ What changed for somebody who uses `@logicplanes/taso` and `@logicplanes/taso-to
 
 ## Unreleased
 
+## 0.1.1 (2027-01-02)
+
+### Added
+
+- `idleAfter` in `/utils`: an app names a moment, such as the arrival of its first page, and until then the components load nothing in advance.
+
+### Fixed
+
+- `Sidebar` stays beside the page in a small window when the app has no `Sidebar.Trigger` to open it over the page. Before, its navigation was out of reach there.
+- A `Skeleton` that the app gives a start in the past, with `--k-skeleton-delay`, hands that start on to the one after it, so the page doesn't blink.
+
 ## 0.1.0 (2027-01-01)
 
 The first release of Taso, the UI library of Logicplanes.

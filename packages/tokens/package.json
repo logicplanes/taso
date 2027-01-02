@@ -1,6 +1,6 @@
 {
   "name": "@logicplanes/taso-tokens",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Taso's design tokens: CSS variables, the Tailwind v4 theme, TypeScript constants and JSON.",
   "license": "MIT",
   "author": "Devin Oldenburg",
